@@ -1,3 +1,5 @@
+<img width="1854" height="592" alt="image" src="https://github.com/user-attachments/assets/ea5ca362-aba1-4751-96dc-fa9f98680b1b" />
+
 # DuckDoc Summarizer
 
 DuckDoc Summarizer is a Python-only Streamlit MVP powered by an LLM. It creates a friendly Duck agent that chats with your uploaded PDFs and helps you study with clear, structured answers.
