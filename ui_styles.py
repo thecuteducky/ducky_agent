@@ -79,6 +79,14 @@ h1, h2, h3, h4 {
     background: #FFFDF2;
 }
 
+.stChatMessage div[data-testid="stChatMessageContent"] {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 10px 12px;
+    backdrop-filter: blur(3px);
+}
+
 small, .caption {
     color: #6b5f3a;
 }

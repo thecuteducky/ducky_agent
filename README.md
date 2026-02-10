@@ -1,6 +1,6 @@
 # DuckDoc Summarizer
 
-DuckDoc Summarizer is a Python-only Streamlit MVP that summarizes PDFs into study-friendly Markdown. It is stateless and does not store history or documents beyond the current session.
+DuckDoc Summarizer is a Python-only Streamlit MVP powered by an LLM. It creates a friendly Duck agent that chats with your uploaded PDFs and helps you study with clear, structured answers.
 
 ## Setup
 
@@ -26,7 +26,9 @@ export OPENAI_API_KEY="your_key_here"
 export OPENAI_MODEL="gpt-4o-mini"
 ```
 
-Run the app from the `duckdoc_summarizer` directory:
+## Run The App (Terminal)
+
+From the `duckdoc_summarizer` directory:
 
 ```bash
 streamlit run app.py
@@ -52,15 +54,6 @@ Enhancements are planned soon, including a memory-enabled chatbot and other impr
 - Max 10 PDFs total.
 - Max total upload size: 75MB.
 - Max 200 pages per PDF.
-- OCR is optional and capped to the first 30 pages.
-
-## OCR Notes
-
-OCR requires external tools:
-- Poppler (for `pdf2image`)
-- Tesseract OCR (for `pytesseract`)
-
-If OCR is enabled, it can be slow for large scans.
 
 ## Stateless Behavior
 

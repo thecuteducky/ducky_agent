@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import atexit
 import base64
+import json
 import os
 import re
 import shutil
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from chunking import chunk_text
 from extractors import extract_text_pdf, get_pdf_page_count, ocr_pdf
@@ -286,6 +288,30 @@ def load_avatar_data_url(filename: str) -> str | None:
     return f"data:{mime};base64,{data}"
 
 
+def render_copy_button(text: str, key: str) -> None:
+    payload = json.dumps(text)
+    html = f"""
+<div style="text-align:right; margin-top:6px;">
+  <button id="copy-{key}" style="background:#ffffffcc;border:1px solid #e1d6a8;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5a5133" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </svg>
+    <span>Copy</span>
+  </button>
+</div>
+<script>
+const btn = document.getElementById("copy-{key}");
+if (btn) {{
+  btn.addEventListener("click", () => {{
+    navigator.clipboard.writeText({payload});
+  }});
+}}
+</script>
+"""
+    components.html(html, height=40)
+
+
 def main() -> None:
     st.set_page_config(page_title="DuckDoc Summarizer", layout="wide")
     st.markdown(APP_CSS, unsafe_allow_html=True)
@@ -425,7 +451,7 @@ def main() -> None:
         st.info("Upload PDFs to start chatting with DuckDoc.")
 
     st.subheader("DuckDoc chat")
-    for msg in st.session_state.chat_messages:
+    for idx, msg in enumerate(st.session_state.chat_messages):
         if msg["role"] == "assistant":
             avatar = duck_avatar
         elif msg["role"] == "user":
@@ -434,6 +460,8 @@ def main() -> None:
             avatar = None
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
+            if msg["role"] == "assistant":
+                render_copy_button(msg["content"], key=f"history-{idx}")
 
     prompt = st.chat_input("Ask DuckDoc about your documents")
     if prompt:
@@ -448,6 +476,7 @@ def main() -> None:
                 response = "Please upload and process documents before asking questions."
             with st.chat_message("assistant", avatar=duck_avatar):
                 st.markdown(response)
+                render_copy_button(response, key="assistant-error")
             st.session_state.chat_messages.append({"role": "assistant", "content": response})
         else:
             with st.chat_message("assistant", avatar=duck_avatar):
@@ -467,6 +496,7 @@ def main() -> None:
                         if sources and "Sources:" not in response:
                             response = f"{response}\n\nSources: {', '.join(sources)}"
                     st.markdown(response)
+                    render_copy_button(response, key="assistant-latest")
                     st.session_state.chat_messages.append({"role": "assistant", "content": response})
 
     if st.button("Delete uploaded files"):
